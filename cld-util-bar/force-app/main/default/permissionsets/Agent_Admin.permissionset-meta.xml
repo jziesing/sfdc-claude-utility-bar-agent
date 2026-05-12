@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Tags the user as the Admin agent persona — full tool access in the Claude agent.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Agent: Admin</label>
+</PermissionSet>

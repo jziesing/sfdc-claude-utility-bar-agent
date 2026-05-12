@@ -1,0 +1,69 @@
+<template>
+    <div class="agent-panel">
+        <!-- Header: provider badge -->
+        <div class="panel-header">
+            <span class="header-title">Claude</span>
+            <button
+                class={providerBadgeClass}
+                onclick={handleToggleProvider}
+                disabled={isToggling}
+                title="Click to switch provider"
+            >
+                <template lwc:if={isToggling}>
+                    <span class="dot-loader"></span>
+                </template>
+                <template lwc:else>
+                    {providerLabel}
+                </template>
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div class="messages-container" lwc:ref="messagesContainer">
+            <template lwc:if={isEmpty}>
+                <div class="empty-state">
+                    <p>Ask me anything about your Salesforce data.</p>
+                </div>
+            </template>
+
+            <template for:each={messages} for:item="msg">
+                <div key={msg.id} class={msg.wrapperClass}>
+                    <div class={msg.bubbleClass}>{msg.text}</div>
+                    <template lwc:if={msg.metaLabel}>
+                        <div class="message-meta">{msg.metaLabel}</div>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <div class="message-wrapper assistant-wrapper">
+                    <div class="message assistant-message">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Input -->
+        <div class="input-area">
+            <textarea
+                class="slds-textarea message-input"
+                placeholder="Ask Claude... (Enter to send)"
+                oninput={handleInputChange}
+                onkeydown={handleKeyDown}
+                rows="2"
+                maxlength="2000"
+            ></textarea>
+            <lightning-button-icon
+                icon-name="utility:send"
+                onclick={handleSend}
+                disabled={isSendDisabled}
+                alternative-text="Send"
+                variant="brand"
+                class="send-btn"
+            ></lightning-button-icon>
+        </div>
+    </div>
+</template>

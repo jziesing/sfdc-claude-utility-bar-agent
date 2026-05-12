@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Claude Agent Server for Salesforce Utility Bar
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: us.anthropic.claude-sonnet-4-6
+    Description: Bedrock inference profile or model ID to invoke
+  AnthropicModel:
+    Type: String
+    Default: claude-sonnet-4-6
+    Description: Anthropic model ID (used if MODEL_PROVIDER=anthropic)
+  ModelProvider:
+    Type: String
+    Default: bedrock
+    AllowedValues: [bedrock, anthropic]
+    Description: Which model backend to use
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    MemorySize: 512
+    Timeout: 60
+    Architectures:
+      - arm64
+
+Resources:
+
+  ClaudeAgentFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      FunctionName: claude-sf-agent
+      Description: Salesforce utility bar Claude agent — runs agentic loop and talks to Bedrock
+      Handler: lambda.handler
+      Environment:
+        Variables:
+          MODEL_PROVIDER: !Ref ModelProvider
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          ANTHROPIC_MODEL: !Ref AnthropicModel
+          NODE_OPTIONS: '--enable-source-maps'
+      FunctionUrlConfig:
+        AuthType: NONE     # POC. Switch to AWS_IAM for production and sign Salesforce callouts.
+        Cors:
+          AllowOrigins:
+            - '*'
+          AllowMethods:
+            - GET
+            - POST
+          AllowHeaders:
+            - 'content-type'
+      Policies:
+        - Statement:
+            - Sid: BedrockInvoke
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              # Cross-region inference profiles (e.g. us.anthropic.claude-*)
+              # route requests across multiple US regions, so the role must
+              # allow the underlying foundation models in any of them.
+              Resource:
+                - arn:aws:bedrock:*::foundation-model/anthropic.claude-*
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.anthropic.claude-*
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:application-inference-profile/*
+
+Outputs:
+  FunctionUrl:
+    Description: Public HTTPS endpoint — paste into the Salesforce Named Credential
+    Value: !GetAtt ClaudeAgentFunctionUrl.FunctionUrl
+  FunctionArn:
+    Description: Function ARN
+    Value: !GetAtt ClaudeAgentFunction.Arn

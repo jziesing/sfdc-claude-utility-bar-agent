@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Tags the user as the Operations agent persona — used by the Claude agent server to resolve their capability bundle.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Agent: Operations</label>
+</PermissionSet>
